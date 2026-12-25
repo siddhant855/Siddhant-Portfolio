@@ -32,10 +32,12 @@ const work=[
  summary:'A three-person project that deploys containers and rolls back releases when health checks fail.',
  question:'I built Argus with two batchmates for our software engineering lab. We wanted a failed deployment to recover without someone reconstructing the previous release by hand.',
  notes:[['Deployment path','The deployment manager builds and runs a new container. Health checks decide whether the version becomes the new stable release.'],['Recovery path','The system records deployment history in MongoDB. After a failed health check, it stops the failed container, restores the last stable version and records the rollback.'],['Project context','A three-person engineering project maintained in the los-amigos repository.']]},
- {id:'twiggy',group:'backend',name:'Twiggy Genie',label:'Agent backend / In progress',stack:['FastAPI','MCP','PostgreSQL'],
- summary:'Keeps a food-ordering agent within a user’s budget and requires confirmation at checkout.',
- question:'A customer asks for a vegetarian meal under ₹300, then says “make it two.” Should the agent add another serving?',
- notes:[['A constraint that survives the conversation','If one serving costs ₹272, a second would bring the total to ₹544. The commerce service checks the previous budget before mutating the cart, even when the agent asks to proceed.'],['One path to checkout','The FastAPI service exposes typed MCP tools for menu search, cart changes and preview. The order step requires a valid confirmation tied to the preview.'],['Project context','My solo EY Techathon project is in progress. It simulates fulfillment with 120 restaurants and 3,000 dishes. No real orders are placed.']]}
+ {id:'twiggy',group:'backend',name:'Twiggy Genie',repo:'Twiggy-Genie',label:'Agent backend / EY Techathon',stack:['FastAPI','MCP','PostgreSQL'],
+ summary:'Food-ordering agent that completed 35 of 40 test cases (87.5%) with no observed constraint violations.',
+ question:'I built a food-ordering agent for the EY Techathon. It searches 3,000 dishes across 120 restaurants in six cities and simulates checkout.',
+ notes:[['How checkout works','When a customer says “make it two,” the backend checks the new total against the saved budget before changing the cart. A second ₹272 serving would exceed a ₹300 cap. Placing an order requires a valid, unexpired confirmation ID from the preview.'],
+ ['Where the agent fell short','Four requests returned no match for biryani or dessert. In the fifth case, Genie asked for clarification when the test expected a preview above ₹2,000 despite a ₹400 budget cap. All five counted as failures.'],
+ ['What the test covers','The 40 cases used 13 distinct prompts across different profiles. These results describe that sample. Performance on new requests may differ.']]}
 ]
 const research=[
  {id:'ifa',name:'IFA-CD',label:'Research / Graph learning',repo:'IFA-CD',
@@ -117,6 +119,15 @@ $('#copy-email').onclick=async()=>{
 }
 
 function example(key){
+ if(key==='twiggy')return `<div class="lab">
+ <div class="mono">Railway evaluation · 40 cases</div>
+ <table aria-label="Twiggy Genie evaluation results"><tbody>
+ <tr><th scope="row">Tasks completed</th><td>35/40 (87.5%)</td></tr>
+ <tr><th scope="row">Constraint violations</th><td>0</td></tr>
+ <tr><th scope="row">Mean latency</th><td>6.11 s</td></tr>
+ <tr><th scope="row">95th percentile latency</th><td>10.42 s</td></tr>
+ </tbody></table>
+ <div class="links"><a href="https://twiggy-genie-production-d1118337.up.railway.app" target="_blank" rel="noopener">Try demo ↗</a><a href="${repo('Twiggy-Genie')}/blob/main/reports/evals.csv" target="_blank" rel="noopener">View test cases ↗</a></div></div>`
  if(key==='atom')return `<div class="lab">
  <div class="mono">Simulated booking</div>
  <p class="quote">“Your repair is confirmed for tomorrow at 3 PM.”</p>
